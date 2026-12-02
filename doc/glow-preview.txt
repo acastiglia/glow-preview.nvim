@@ -29,6 +29,10 @@ CONTENTS                                                *glow-preview*
     Preview [file], or the current buffer's file, in a full-height split on
     the far right.
 
+Without [file], both commands preview the current buffer's file. When the
+current buffer is a special buffer such as a file browser, they preview the
+file in the previous window instead.
+
 ==============================================================================
 3. LUA API                                              *glow-preview-api*
 
@@ -64,6 +68,6 @@ Example: preview the Markdown file under the cursor in NERDTree with `gp`: >lua
   `-s dark`.
 - The preview buffer ends at the last line of glow's output, without the
   terminal's "[Process exited]" line.
-- The preview re-renders when its window's width changes.
+- The preview re-renders when its window's width or 'background' changes.
 
  vim:tw=78:ts=8:ft=help:norl:

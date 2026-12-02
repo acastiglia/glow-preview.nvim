@@ -1,5 +1,5 @@
 ---Renders Markdown files with glow in terminal buffers that hold only the rendered output
----and re-render when their window's width changes.
+---and re-render when their window's width or 'background' changes.
 local M = {}
 
 local function trim_terminal_exit_footer(buf)
@@ -55,7 +55,7 @@ local function render(win, buf, preview)
       }
     )
   end)
-  vim.b[buf].glow_preview = vim.tbl_extend('force', preview, { width = width })
+  vim.b[buf].glow_preview = vim.tbl_extend('force', preview, { width = width, background = vim.o.background })
   vim.keymap.set('n', 'q', close_preview, { buffer = buf })
 end
 
@@ -112,13 +112,18 @@ function M.open(path)
   render(win, new_preview_buffer(), { path = path, return_buf = vim.api.nvim_win_get_buf(win) })
 end
 
----Re-renders every preview among `windows` whose width differs from its last render.
----@param windows integer[] window IDs, as given by `v:event.windows` in a WinResized autocmd
-function M.rerender_resized(windows)
+local function is_outdated(win, preview)
+  return preview.width ~= vim.api.nvim_win_get_width(win) or preview.background ~= vim.o.background
+end
+
+---Re-renders every preview among `windows` whose width or 'background' differs from its last
+---render.
+---@param windows integer[] window IDs, such as `v:event.windows` in a WinResized autocmd
+function M.rerender_outdated(windows)
   for _, win in ipairs(windows) do
     if vim.api.nvim_win_is_valid(win) then
       local preview = vim.b[vim.api.nvim_win_get_buf(win)].glow_preview
-      if preview and preview.width ~= vim.api.nvim_win_get_width(win) then
+      if preview and is_outdated(win, preview) then
         render(win, new_preview_buffer(), preview)
       end
     end
